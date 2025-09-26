@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rust:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build (rust-wipe)
+        run: cargo build --verbose
+        working-directory: ./agents/rust-wipe
+      - name: Test (rust-wipe)
+        run: cargo test --verbose
+        working-directory: ./agents/rust-wipe
+
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install deps (verification-api)
+        run: npm ci
+        working-directory: ./services/verification-api
+      - name: Test (verification-api)
+        run: npm test
+        working-directory: ./services/verification-api

@@ -1,0 +1,22 @@
+const { run } = require("hardhat");
+
+const verify = async (contractAddress, args) => {
+    console.log("Verifying contract...");
+    try {
+        await run("verify:verify", {
+            address: contractAddress,
+            constructorArguments: args,
+        });
+        console.log("Contract verified successfully!");
+    } catch (e) {
+        if (e.message.toLowerCase().includes("already verified")) {
+            console.log("Already Verified!");
+        } else {
+            console.log("Error verifying contract:", e);
+        }
+    }
+};
+
+module.exports = {
+    verify,
+};

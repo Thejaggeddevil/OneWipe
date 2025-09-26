@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Secure Data Wiping - Verification Portal</title>
+    <meta name="description" content="Verify secure data wiping certificates and generate tamper-proof documentation">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🛡️%3C/text%3E%3C/svg%3E">
+    <style>
+      :root {
+        --bg: #0b0f14;
+        --fg: #e6edf3;
+        --muted: #9fb1c1;
+        --accent: #4f9cf9;
+        --accent-hover: #3182f6;
+        --ok: #2ea043;
+        --warn: #fb8500;
+        --err: #f85149;
+        --border: #1f2730;
+        --card-bg: #111823;
+        --input-bg: #0e141c;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        --radius: 12px;
+        --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      
+      * {
+        box-sizing: border-box;
+      }
+      
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+        background: linear-gradient(135deg, var(--bg) 0%, #0d1117 100%);
+        color: var(--fg);
+        margin: 0;
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+      
+      header {
+        background: rgba(17, 24, 35, 0.8);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+        padding: 20px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      
+      .header-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      
+      .logo {
+        font-size: 24px;
+        filter: drop-shadow(0 0 8px rgba(79, 156, 249, 0.3));
+      }
+      
+      main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 20px;
+        display: grid;
+        gap: 32px;
+      }
+      
+      .hero {
+        text-align: center;
+        padding: 40px 20px;
+        background: linear-gradient(135deg, rgba(79, 156, 249, 0.1) 0%, rgba(46, 160, 67, 0.1) 100%);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        margin-bottom: 20px;
+      }
+      
+      .hero h1 {
+        font-size: clamp(24px, 4vw, 36px);
+        font-weight: 700;
+        margin: 0 0 16px 0;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--ok) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      
+      .hero p {
+        font-size: 18px;
+        color: var(--muted);
+        margin: 0;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      
+      .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+      }
+      
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent), var(--ok));
+        opacity: 0;
+        transition: var(--transition);
+      }
+      
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+      }
+      
+      .card:hover::before {
+        opacity: 1;
+      }
+      
+      .card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      
+      .card-icon {
+        font-size: 24px;
+        filter: drop-shadow(0 0 8px currentColor);
+      }
+      
+      h2 {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0;
+        color: var(--fg);
+      }
+      
+      .card-description {
+        color: var(--muted);
+        margin-bottom: 24px;
+        line-height: 1.5;
+      }
+      
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 14px;
+      }
+      
+      input[type="text"],
+      input[type="url"],
+      textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--input-bg);
+        color: var(--fg);
+        font-size: 14px;
+        transition: var(--transition);
+        outline: none;
+      }
+      
+      input[type="text"]:focus,
+      input[type="url"]:focus,
+      textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(79, 156, 249, 0.1);
+      }
+      
+      input[type="file"] {
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 8px;
+        border: 2px dashed var(--border);
+        background: var(--input-bg);
+        color: var(--muted);
+        cursor: pointer;
+        transition: var(--transition);
+        text-align: center;
+      }
+      
+      input[type="file"]:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      
+      .file-input-wrapper {
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+        width: 100%;
+      }
+      
+      button {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+        overflow: hidden;
+      }
+      
+      button:hover:not(:disabled) {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(79, 156, 249, 0.3);
+      }
+      
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+      
+      button.secondary {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--fg);
+      }
+      
+      button.secondary:hover:not(:disabled) {
+        border-color: var(--accent);
+        color: var(--accent);
+        box-shadow: 0 4px 12px rgba(79, 156, 249, 0.2);
+      }
+      
+      .row {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: 1fr;
+      }
+      
+      .actions {
+        margin-top: 20px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      
+      .result {
+        font-family: ui-monospace, 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+        background: var(--input-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+        white-space: pre-wrap;
+        font-size: 13px;
+        line-height: 1.5;
+        margin-top: 16px;
+        max-height: 300px;
+        overflow-y: auto;
+        transition: var(--transition);
+      }
+      
+      .result:empty {
+        display: none;
+      }
+      
+      .status {
+        font-weight: 600;
+        font-size: 14px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: var(--transition);
+      }
+      
+      .status.ok {
+        color: var(--ok);
+        background: rgba(46, 160, 67, 0.1);
+        border: 1px solid rgba(46, 160, 67, 0.2);
+      }
+      
+      .status.err {
+        color: var(--err);
+        background: rgba(248, 81, 73, 0.1);
+        border: 1px solid rgba(248, 81, 73, 0.2);
+      }
+      
+      .status.warn {
+        color: var(--warn);
+        background: rgba(251, 133, 0, 0.1);
+        border: 1px solid rgba(251, 133, 0, 0.2);
+      }
+      
+      .loading {
+        position: relative;
+      }
+      
+      .loading::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        border: 2px solid transparent;
+        border-top: 2px solid currentColor;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      
+      @keyframes spin {
+        to { transform: translateY(-50%) rotate(360deg); }
+      }
+      
+      .features {
+        display: grid;
+        gap: 24px;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        margin-top: 32px;
+      }
+      
+      .feature {
+        text-align: center;
+        padding: 24px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: rgba(17, 24, 35, 0.5);
+        transition: var(--transition);
+      }
+      
+      .feature:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent);
+      }
+      
+      .feature-icon {
+        font-size: 32px;
+        margin-bottom: 12px;
+        display: block;
+      }
+      
+      .feature h3 {
+        margin: 0 0 8px 0;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      
+      .feature p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      
+      footer {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--muted);
+        font-size: 14px;
+        border-top: 1px solid var(--border);
+        margin-top: 60px;
+      }
+      
+      @media (min-width: 768px) {
+        .row {
+          grid-template-columns: 2fr 1fr;
+        }
+        
+        .actions {
+          flex-wrap: nowrap;
+        }
+        
+        main {
+          padding: 40px 32px;
+        }
+      }
+      
+      @media (min-width: 1024px) {
+        .hero {
+          padding: 60px 40px;
+        }
+        
+        .features {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      
+      @media (max-width: 640px) {
+        main {
+          padding: 24px 16px;
+        }
+        
+        .card {
+          padding: 20px;
+        }
+        
+        .hero {
+          padding: 32px 16px;
+        }
+        
+        .actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        
+        button {
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-content">
+        <span class="logo">🛡️</span>
+        <div>
+          <h1 style="margin: 0; font-size: 18px; font-weight: 600;">Secure Data Wiping</h1>
+          <p style="margin: 0; font-size: 14px; color: var(--muted);">Verification Portal</p>
+        </div>
+      </div>
+    </header>
+    
+    <main>
+      <div class="hero">
+        <h1>Tamper-Proof Certificate Verification</h1>
+        <p>Generate and verify secure data wiping certificates with blockchain-backed authenticity</p>
+      </div>
+      
+      <section class="card">
+        <div class="card-header">
+          <span class="card-icon">📄</span>
+          <h2>Generate Certificate</h2>
+        </div>
+        <p class="card-description">Upload a secure wipe log (JSON format) to generate a tamper-proof PDF certificate. The certificate hash will be recorded on the blockchain for verification.</p>
+        
+        <div class="row">
+          <div>
+            <label for="logFile">🔍 Wipe Log File (.json)</label>
+            <input type="file" id="logFile" accept="application/json,.json" />
+            <div id="fileInfo" style="margin-top: 8px; font-size: 12px; color: var(--muted);"></div>
+          </div>
+          <div>
+            <label for="apiBase">🌐 API Endpoint</label>
+            <input type="url" id="apiBase" value="http://localhost:4000" placeholder="https://api.example.com" />
+          </div>
+        </div>
+        
+        <div class="actions">
+          <button id="btnGenerate">📄 Generate Certificate</button>
+          <span id="genStatus" class="status"></span>
+        </div>
+        
+        <div id="genInfo" class="result"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span class="card-icon">✅</span>
+          <h2>Verify Certificate</h2>
+        </div>
+        <p class="card-description">Enter a certificate hash to verify its authenticity against our blockchain records and local database.</p>
+        
+        <div class="row">
+          <div>
+            <label for="hash">🔐 Certificate Hash (SHA-256)</label>
+            <input type="text" id="hash" placeholder="Enter certificate hash (64 hex characters)" pattern="[a-fA-F0-9]{64}" />
+            <div style="margin-top: 8px; font-size: 12px; color: var(--muted);">Expected format: 64 hexadecimal characters</div>
+          </div>
+          <div>
+            <label for="apiBase2">🌐 API Endpoint</label>
+            <input type="url" id="apiBase2" value="http://localhost:4000" placeholder="https://api.example.com" />
+          </div>
+        </div>
+        
+        <div class="actions">
+          <button id="btnVerify">✅ Verify Hash</button>
+          <button id="btnClear" class="secondary">🗑️ Clear</button>
+          <span id="verStatus" class="status"></span>
+        </div>
+        
+        <div id="verInfo" class="result"></div>
+      </section>
+      
+      <div class="features">
+        <div class="feature">
+          <span class="feature-icon">🔒</span>
+          <h3>NIST Compliant</h3>
+          <p>Follows NIST SP 800-88 and DoD 5220.22-M standards for secure data sanitization</p>
+        </div>
+        <div class="feature">
+          <span class="feature-icon">⛓️</span>
+          <h3>Blockchain Verified</h3>
+          <p>Certificate hashes are permanently recorded on blockchain for tamper-proof verification</p>
+        </div>
+        <div class="feature">
+          <span class="feature-icon">📱</span>
+          <h3>Cross-Platform</h3>
+          <p>Works on all devices and platforms with comprehensive mobile and desktop support</p>
+        </div>
+      </div>
+    </main>
+    
+    <footer>
+      <p>&copy; 2025 Secure Data Wiping System. Built for SIH - Smart India Hackathon.</p>
+    </footer>
+    
+    <script src="./script.js"></script>
+  </body>
+</html>

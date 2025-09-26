@@ -1,0 +1,10 @@
+util-linux
+parted
+hdparm
+nvme-cli
+smartmontools
+pciutils
+usbutils
+lshw
+curl
+ca-certificates

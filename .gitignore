@@ -1,0 +1,53 @@
+# Global .gitignore for mixed Rust + Node + Flutter + Windows
+
+# OS/Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.orig
+.idea/
+.vscode/
+*.log
+
+# Node
+node_modules/
+**/node_modules/
+.npmrc
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-lock.yaml
+package-lock.json
+
+# Builds / Bundles
+build/
+dist/
+coverage/
+**/build/
+**/dist/
+
+# Rust
+/target
+**/target/
+Cargo.lock
+
+# Flutter/Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+**/build/
+.melos_tool/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Others
+*.tmp
+*.temp
+~$*
